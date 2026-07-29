@@ -1,6 +1,8 @@
 name: Python Package using Conda
 
-on: [push]
+# В репозитории нет единого environment.yml, поэтому legacy workflow запускается только вручную.
+on:
+  workflow_dispatch:
 
 jobs:
   build-linux:

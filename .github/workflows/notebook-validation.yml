@@ -1,0 +1,52 @@
+name: Validate teaching notebooks
+
+on:
+  pull_request:
+    paths:
+      - 'Intro to ML/*.ipynb'
+      - 'Data Mining/*.ipynb'
+      - '.github/workflows/notebook-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Intro to ML/*.ipynb'
+      - 'Data Mining/*.ipynb'
+      - '.github/workflows/notebook-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install notebook dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install nbformat nbconvert ipykernel numpy pandas matplotlib scipy
+      - name: Validate notebook structure
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat
+
+          paths = [
+              Path('Intro to ML/HW1_numpy_pandas_matplotlib_student.ipynb'),
+              Path('Data Mining/Data Mining - Homework 1_executable.ipynb'),
+          ]
+          for path in paths:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook)
+              print(f'validated: {path}')
+          PY
+      - name: Execute Data Mining example
+        run: |
+          jupyter nbconvert --to notebook --execute --inplace \
+            --ExecutePreprocessor.timeout=120 \
+            'Data Mining/Data Mining - Homework 1_executable.ipynb'
